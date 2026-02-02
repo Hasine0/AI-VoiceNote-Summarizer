@@ -33,6 +33,39 @@ button {
   border: none;
   cursor: pointer;
 }
+/* ---------- Buttons ---------- */
+.controls button {
+  padding: 12px 22px;
+  font-size: 15px;
+  font-weight: 600;
+  border-radius: 10px;
+  transition: all 0.2s ease;
+}
+
+.controls button:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+}
+
+.controls button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Download buttons spacing */
+.controls {
+  margin-top: 10px;
+}
+
+/* ---------- Cards ---------- */
+.card {
+  line-height: 1.6;
+}
+
+/* ---------- Summary bullets ---------- */
+#summary {
+  margin-top: 10px;
+}
 
 button:disabled {
   opacity: 0.6;
@@ -60,6 +93,9 @@ button:disabled {
   padding: 20px;
   border-radius: 10px;
   margin-bottom: 20px;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+  white-space: normal;
 }
 
 .card h3 {

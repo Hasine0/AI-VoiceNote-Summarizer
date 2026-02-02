@@ -83,6 +83,10 @@ def transcribe_audio():
 from sumy.parsers.plaintext import PlaintextParser
 from sumy.nlp.tokenizers import Tokenizer
 from sumy.summarizers.lsa import LsaSummarizer
+from nltk.tokenize import sent_tokenize
+
+
+
 
 @app.route("/summarize", methods=["POST"])
 def summarize_text():
@@ -97,18 +101,29 @@ def summarize_text():
                 "summary": "",
                 "error": "No text provided for summarization"
             }), 400
+        sentences = sent_tokenize(text)
+        num_sentences = len(sentences)
+        if num_sentences < 5:
+            summary_len = 1
+        elif num_sentences < 10:
+            summary_len = 2
+        elif num_sentences < 20:
+            summary_len = 3
+        else:
+            summary_len = 5
 
         parser = PlaintextParser.from_string(text, Tokenizer("english"))
         summarizer = LsaSummarizer()
 
-        summary_sentences = summarizer(parser.document, 3)
-        summary = " ".join(str(sentence) for sentence in summary_sentences)
+        summary_sentences = summarizer(parser.document, summary_len)
+        summary = [str(sentence) for sentence in summary_sentences]
 
-        if not summary.strip():
+
+        if not summary or len(summary) == 0:
             return jsonify({
-                "summary": "",
+                "summary": [],
                 "error": "Summarizer returned empty output"
-            })
+        })
 
         return jsonify({
             "summary": summary
