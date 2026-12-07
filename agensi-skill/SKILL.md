@@ -25,7 +25,7 @@ Turn a user-provided audio recording into a faithful transcript and useful, stru
 
 ## Required Agensi tool
 
-Use Agensi's **ElevenLabs Speech to Text** tool for speech recognition. The tool must be present in this skill's Agensi tools list. Use its live tool schema and exact tool ID/name as exposed by Agensi.
+Use Agensi's **ElevenLabs Speech to Text** tool for speech recognition. Its documented tool ID is `elevenlabs:v1.speech-to-text`. The tool must be present in this skill's Agensi tools list. Use the live tool schema exposed by Agensi; do not invent optional parameters.
 
 Agensi tools are invoked by the connected agent, not by bundled scripts. Do not write code that attempts to call Agensi tools. Do not call ElevenLabs directly, request an ElevenLabs API key, or ask the user to create an ElevenLabs account.
 
@@ -33,26 +33,26 @@ Agensi tools are invoked by the connected agent, not by bundled scripts. Do not 
 
 ### 1. Obtain and validate the audio
 
-1. Use the audio recording the user supplied.
-2. If the agent cannot pass the attachment directly to the speech tool, upload it using Agensi's private file-upload flow, then pass the returned file reference or URL in the exact parameter required by the live tool schema.
-3. Never send private recordings to a public file host.
-4. Check the file format, size and duration when available. Agensi's documented private upload limit is 50 MB; the speech tool may impose stricter limits.
-5. Accept only formats supported by the selected tool. Do not assume a format is supported without checking the live tool description.
+1. Use the audio recording the user supplied. In ChatGPT or Claude, if the attachment cannot be passed directly to an Agensi tool, use Agensi's `upload_file` flow (the private upload card) to upload it. In agents that run commands, use the supported local-file upload flow.
+2. Agensi returns a private HTTPS file link that lasts 7 days. Pass that link as `audio_url` to `elevenlabs:v1.speech-to-text`. Do not substitute a public hosting service.
+3. Agensi's documented upload limit is 50 MB. Check the file size and duration when available; the speech tool may impose stricter limits.
+4. The tool description says it accepts public or presigned HTTPS audio URLs and that video and YouTube/TikTok URLs can also work. For this skill, prioritize user-supplied audio files and use only formats accepted by the live tool.
+5. Never send private recordings to a public file host.
 
 ### 2. Check tool cost and approvals
 
-1. Before each paid transcription, inspect the current tool price for the actual request using Agensi's quote flow.
-2. Show the user the quoted price before execution.
-3. Respect the buyer's Agensi approval and spending settings. If confirmation is required, wait for it before running the tool.
+1. Use Agensi's `quote_tool` flow to obtain the current price for the actual audio duration. The displayed starting price can change; do not hardcode a price in this skill.
+2. Make the quoted cost clear to the user before transcription. Agensi's approval and spending settings determine whether the agent must wait for explicit approval or may proceed.
+3. Run the tool through Agensi's `run_tool` flow only after the applicable approval rules are satisfied.
 4. Never state that transcription is free. Skill access and tool usage are separate charges.
 5. Do not retry a paid transcription automatically. Explain the failure and obtain approval for another attempt.
 
 ### 3. Transcribe
 
-1. Invoke **ElevenLabs Speech to Text** with the supplied recording.
-2. Map the audio to the exact file parameter in the current tool schema. Do not invent parameter names or values.
-3. Use the documented general-purpose default model unless the user requests another supported option.
-4. Pass a language hint only when the tool supports it and the language is known or specified by the user.
+1. Invoke `elevenlabs:v1.speech-to-text` with `audio_url` set to the private HTTPS link returned by Agensi's upload flow.
+2. When the duration is known, provide `expected_duration_minutes` so Agensi can size the admission hold. Billing settles on actual audio duration.
+3. The visible tool description confirms transcript text, per-word timestamps, speaker information and detected entities. Preserve these returned fields when present; do not assume undocumented response property names.
+4. Do not invent additional parameter names or values. Use only options exposed in the live tool schema.
 5. If the tool returns a job ID, follow its documented status workflow until it completes or fails.
 6. If transcription fails or returns no usable text, report that clearly. Never fabricate missing speech.
 
